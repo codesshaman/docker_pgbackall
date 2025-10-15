@@ -1,0 +1,21 @@
+---
+
+services:
+  pg_backup:
+    image: postgres:15
+    container_name: pg_backup
+    environment:
+      # Указываем параметры подключения к удалённой БД
+      POSTGRES_HOST: ${POSTGRES_HOST}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "Начинаю бэкап базы данных..."
+        pg_dumpall -h $POSTGRES_HOST -p $POSTGRES_PORT -U $POSTGRES_USER > /backups/full_backup_$(date +%Y-%m-%d_%H-%M-%S).sql
+        echo "✅ Бэкап завершён. Файл сохранён в /backups"
+    restart: "no"
